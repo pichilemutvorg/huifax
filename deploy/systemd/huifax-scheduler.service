@@ -1,0 +1,15 @@
+[Unit]
+Description=HUIFAX scheduler (periodic tasks such as weather updates)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=frankenphp
+Group=frankenphp
+WorkingDirectory=/srv/huifax
+ExecStart=/usr/bin/php artisan schedule:work
+Restart=always
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

@@ -55,7 +55,8 @@ return [
     |
     | `max_size` (KB) caps every upload from the admin panel. PHP must accept
     | at least as much: see upload_max_filesize and post_max_size in
-    | public/.user.ini (and the web server's request body limit).
+    | public/.user.ini or deploy/Caddyfile (and the request body limit of the
+    | web server and of any reverse proxy in front).
     |
     | Photos are re-encoded as WebP on upload: scaled down until they just
     | cover `photo_width` × `photo_height` (the display stage) and stripped of

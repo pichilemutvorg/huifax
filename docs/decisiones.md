@@ -20,7 +20,9 @@ transpilar en exceso.
 - **Consecuencia:** el target de build se fija al Chromium del CEF que trae la
   versión instalada. Las pruebas visuales y las de larga duración se hacen en
   CasparCG, no solo en un navegador de escritorio.
-- **Pendiente:** anotar aquí la versión exacta de CasparCG y de su CEF.
+- **Versión verificada:** CasparCG 2.5.1 con CEF 142.0.7444.176 (ver la
+  entrada de la Fase 4). El build mantiene el target `chrome110`, más
+  conservador, para que también sirva a instancias con CasparCG 2.4.
 
 ### 2026-11-21 — Stack: Laravel + Filament + Livewire + daisyUI
 
@@ -56,9 +58,8 @@ Google Sheets (suma una dependencia externa y su API).
 
 La aplicación corre en un contenedor LXC de Proxmox administrado por el canal.
 
-- **Pendiente:** distribución del CT, servidor web (Nginx + PHP-FPM, FrankenPHP,
-  etc.), dominio/HTTPS y cómo se
-  publica (git pull + script, CI, etc.).
+- **Resuelto:** ver "Despliegue: Debian 13, FrankenPHP y proxy inverso"
+  (2026-12-01).
 
 ### 2026-11-21 — Pantalla al aire en Vue 3, sin Livewire
 
@@ -682,11 +683,73 @@ mide recortes y desbordes en cada diapositiva):
 - **Máximo por página:** 9 números de emergencia y 8 redes. Con más, el texto
   queda demasiado pequeño para leerse desde lejos.
 
+### 2026-12-01 — Despliegue: Debian 13, FrankenPHP y proxy inverso (Fase 5)
+
+La instalación soportada, automatizada en `deploy/` y documentada en
+[despliegue.md](despliegue.md):
+
+- **Sistema:** Debian 13, en un CT de Proxmox o en cualquier servidor.
+- **Servidor web y PHP: FrankenPHP** en modo clásico, desde el repositorio
+  apt que indica su documentación (`pkg.henderkes.com`, serie PHP 8.5). El
+  paquete trae el servicio systemd, el usuario `frankenphp` y un `php` de
+  línea de comandos, que usan Composer y `artisan`.
+- **HTTPS:** lo entrega un proxy inverso que ya existe en la red. FrankenPHP
+  escucha solo HTTP en el puerto 80.
+- **Publicación:** scripts versionados que se ejecutan a mano en el servidor.
+  `deploy/install.sh` prepara un Debian recién instalado y `deploy/update.sh`
+  lo actualiza (git pull, Composer, build, migraciones, cachés y reinicio).
+- **Tareas programadas:** `php artisan schedule:work` como servicio systemd
+  (`huifax-scheduler`), en vez de cron: un CT mínimo no trae cron, y así
+  systemd lo reinicia si se cae.
+- **Respaldos:** `deploy/backup.sh` con un timer diario. Guarda la base de
+  datos (con `.backup` de SQLite, que es consistente con la aplicación en
+  uso), las imágenes subidas y el `.env`, y conserva 14 días.
+
+**Cambios en la aplicación:**
+- **Proxies de confianza** (`TRUSTED_PROXIES`, `config/trustedproxy.php`).
+  Sin esto, detrás del proxy la aplicación cree que el sitio es http: genera
+  direcciones http en una página https y fallan los estilos del panel y las
+  subidas.
+- **Límites de subida en `deploy/Caddyfile`.** FrankenPHP no lee
+  `public/.user.ini`, que se conserva para instalaciones con PHP-FPM.
+
+**Verificado** en un contenedor Debian 13 con systemd (2026-12-01):
+instalación desde cero, segunda ejecución sin perder la clave ni los datos,
+actualización, respaldo, direcciones https con las cabeceras del proxy,
+límites de PHP (24 y 32 MB), rechazo de cuerpos de más de 32 MB y soporte de
+WebP en GD. Falta repetirlo en el CT real, con el proxy y CasparCG.
+
+**Por qué así:**
+- *PHP 8.5 y no el binario estático de FrankenPHP:* el binario ya trae PHP
+  8.6, que el CI no prueba. El repositorio apt fija la serie y recibe los
+  parches con `apt upgrade`.
+- *Modo clásico y no worker (Octane):* una pantalla que consulta cada 30 s y
+  un panel con pocos usuarios no necesitan más rendimiento, y se evita una
+  dependencia y los cuidados de un proceso de larga vida.
+- *Composer oficial y no el de Debian:* el paquete de Debian instala además
+  el PHP 8.4 de la distribución. Se descarga el instalador oficial y se
+  comprueba su suma.
+- *Node de Debian (20.19):* es la versión mínima que acepta Vite 8. Si una
+  versión futura exige más, habrá que instalar Node de otra fuente o
+  compilar los assets fuera del servidor.
+- *Todo el código pertenece al usuario `frankenphp`:* simplifica los
+  scripts. A cambio, el proceso web puede escribir en su propio código.
+
+**Descartado:**
+- Nginx + PHP-FPM: sigue siendo posible (ver despliegue.md), pero no es la
+  instalación automatizada.
+- Publicar desde GitHub Actions: obliga a abrir el servidor a GitHub o a
+  mantener un runner, y a guardar credenciales como secretos.
+- `php artisan down` durante la actualización: la pantalla tolera el reinicio
+  de menos de un segundo, y el modo de mantenimiento haría fallar sus
+  consultas durante más tiempo.
+
 ## Pendientes
 
 - **Audio HTML en CasparCG:** averiguar si el silencio del productor HTML en
   2.5.1 para Linux tiene solución (configuración o versión).
-- **Despliegue en el CT:** distribución, servidor web, HTTPS (necesario para el
-  Service Worker) y cómo se publica.
+- **Despliegue en el CT real:** ejecutar la instalación en el contenedor del
+  canal, configurar el proxy y probarla desde CasparCG.
+- **Copia externa de los respaldos:** hoy quedan en el mismo servidor.
 - **Colores propios por instancia** sobre el tema elegido (la tipografía y el
   diseño ya se resuelven con los temas).
