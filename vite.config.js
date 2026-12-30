@@ -13,7 +13,7 @@ export default defineConfig({
         vue(),
     ],
     build: {
-        // CasparCG 2.4+ ships a modern CEF (Chromium). Pin this to its exact version once known.
+        // Conservative target for the CEF (Chromium) of CasparCG 2.4+; verified on 2.5.1 (CEF 142).
         target: 'chrome110',
     },
     server: {

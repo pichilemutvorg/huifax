@@ -32,12 +32,21 @@ php artisan huifax:weather       # trae el pronóstico de las diapositivas de cl
 composer dev                     # servidor + Vite en modo desarrollo
 ```
 
-En producción, el pronóstico se actualiza cada 30 minutos con el scheduler de
-Laravel. Hay que agregar al cron del servidor:
+## Producción
 
-```cron
-* * * * * cd /ruta/a/huifax && php artisan schedule:run >> /dev/null 2>&1
+[docs/despliegue.md](docs/despliegue.md) explica cómo instalar HUIFAX en un
+servidor Debian 13 con FrankenPHP, detrás de un proxy inverso con HTTPS, y
+cómo actualizarlo y respaldarlo. En resumen:
+
+```sh
+HUIFAX_URL=https://huifax.example.org bash deploy/install.sh   # instalar
+bash deploy/update.sh                                          # actualizar
 ```
+
+El pronóstico se actualiza cada 30 minutos con el scheduler de Laravel, que
+la instalación deja corriendo como servicio.
+
+## Uso
 
 - Pantalla al aire: `/` (con `/?guides` muestra las áreas seguras)
 - Panel de administración: `/admin`
@@ -60,9 +69,10 @@ El arranque sin conexión (Service Worker) solo funciona sobre HTTPS o en
 `localhost`.
 
 Las subidas aceptan hasta 20 MB (`HUIFAX_UPLOAD_MAX_SIZE`, en KB). PHP debe
-aceptar al menos eso: `public/.user.ini` lo ajusta para PHP-FPM, y el servidor
-web también debe permitirlo (por ejemplo, `client_max_body_size 32m;` en
-nginx). Las fotografías se guardan optimizadas en WebP.
+aceptar al menos eso: `deploy/Caddyfile` lo ajusta para FrankenPHP y
+`public/.user.ini` para PHP-FPM. El servidor web y el proxy inverso también
+deben permitirlo (por ejemplo, `client_max_body_size 32m;` en nginx). Las
+fotografías se guardan optimizadas en WebP.
 
 La zona horaria y el locale de la instancia se configuran en `.env` (ver
 `.env.example` y `config/huifax.php`). La marca, los intervalos, la recarga
