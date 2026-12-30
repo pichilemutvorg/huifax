@@ -1,0 +1,6 @@
+[Unit]
+Description=HUIFAX backup (database, uploads and .env)
+
+[Service]
+Type=oneshot
+ExecStart=/srv/huifax/deploy/backup.sh

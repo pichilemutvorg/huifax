@@ -37,8 +37,8 @@ Revisión del bundle publicado en `tools.pichilemutv.org/huifax` (2026-11-21):
 │  └─ GET /                    → Blade que monta la app Vue   │
 │  BD: SQLite (WAL)                                           │
 └─────────────────────────────────────────────────────────────┘
-                 ▲ HTTPS
-┌────────────────┴──── CasparCG 2.4 (CEF) ────────────────────┐
+                 ▲ HTTPS (proxy inverso)
+┌────────────────┴──── CasparCG 2.4+ (CEF) ───────────────────┐
 │ Pantalla 1920×1080 en Vue 3: carrusel, reloj, polling cada  │
 │ 30 s, cambios aplicados entre diapositivas, backoff,        │
 │ recarga diaria de seguridad, audio opcional                 │
@@ -94,7 +94,7 @@ Revisión del bundle publicado en `tools.pichilemutv.org/huifax` (2026-11-21):
 - [x] Recarga diaria programada, condicionada a que el servidor responda.
 - [x] Seeder de contenido de ejemplo y pruebas (PHPUnit y Vitest).
 - [x] Fondo con fotografías que rotan (hecho en la Fase 2).
-- [ ] Revisión visual en CasparCG real.
+- [x] Revisión visual en CasparCG real (2.5.1, hecha en la Fase 4).
 
 ### Fase 2 — Panel de administración
 
@@ -130,6 +130,11 @@ Revisión del bundle publicado en `tools.pichilemutv.org/huifax` (2026-11-21):
 
 ### Fase 5 — Despliegue
 
-- [ ] Preparar el CT (servidor web, PHP, BD, cron de `schedule:run`, HTTPS,
-      límites de subida: `client_max_body_size` y `public/.user.ini`).
-- [ ] Script de despliegue y documentación de operación.
+- [x] Decidir la instalación: Debian 13, FrankenPHP y proxy inverso con
+      HTTPS (ver decisiones).
+- [x] Scripts de instalación, actualización y respaldo (`deploy/`), probados
+      en un contenedor Debian 13.
+- [x] Soporte de proxy inverso en la aplicación (`TRUSTED_PROXIES`).
+- [x] Documentación de operación ([despliegue.md](despliegue.md)).
+- [ ] Instalar en el CT del canal, configurar el proxy y probar desde
+      CasparCG.
