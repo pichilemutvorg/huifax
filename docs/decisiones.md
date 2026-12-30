@@ -744,6 +744,12 @@ WebP en GD. Falta repetirlo en el CT real, con el proxy y CasparCG.
   de menos de un segundo, y el modo de mantenimiento haría fallar sus
   consultas durante más tiempo.
 
+### 2026-12-30 — Versiones: etiquetas de git, desde la 2.0.1
+
+- Cada versión se marca con una etiqueta de git (`v2.0.1`) sobre `main`. El
+  número no se repite en ningún archivo del repositorio.
+- La primera versión etiquetada es la **2.0.1**, que incluye las fases 0 a 5.
+
 ## Pendientes
 
 - **Audio HTML en CasparCG:** averiguar si el silencio del productor HTML en
